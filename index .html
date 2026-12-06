@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>English Writing Master</title>
+<meta name="description" content="Practise English writing with clear feedback on every mistake.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#fff;--surf:#f3f8fd;--ink:#14213d;--mut:#55627a;--navy:#14306b;--sky:#dcecfb;--acc:#2f7fd6;--line:#d5e2f1;--ok:#1a7f4b;--bad:#b3261e;--okbg:#e6f5ec;--badbg:#fdeceb;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e1626;--surf:#16223a;--ink:#e8eefb;--mut:#9fb0cc;--navy:#8fb8f0;--sky:#1c2f52;--acc:#6aa6ec;--line:#2a3b5c;--ok:#5fd394;--bad:#ff8a80;--okbg:#12301f;--badbg:#3a1a19}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif}
+h1,h2,h3{font-family:'Source Serif 4',Georgia,serif;color:var(--navy);margin:0 0 .4em;line-height:1.2}
+header{background:var(--navy);color:#fff;padding:12px 20px;display:flex;flex-wrap:wrap;gap:10px 24px;align-items:center}
+header b{font:700 20px 'Source Serif 4',Georgia,serif}header small{opacity:.8;width:100%;order:3}
+nav{display:flex;flex-wrap:wrap;gap:4px;flex:1}
+nav button,.btn{font:inherit;cursor:pointer;border:1px solid transparent;border-radius:8px;padding:8px 14px;background:var(--acc);color:#fff;font-weight:600}
+nav button{background:transparent;color:#fff;font-weight:500}nav button.on{background:rgba(255,255,255,.18)}
+.btn.alt{background:var(--sky);color:var(--navy)}.btn:disabled{opacity:.5}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+main{max-width:1000px;margin:0 auto;padding:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:16px}
+.big{font:700 32px 'Source Serif 4',serif;color:var(--navy)}
+.bar{height:10px;background:var(--sky);border-radius:6px;overflow:hidden;margin:4px 0 10px}.bar i{display:block;height:100%;background:var(--acc)}
+.tag{display:inline-block;font-size:12px;padding:2px 8px;border-radius:99px;background:var(--sky);color:var(--navy);margin-right:6px}
+.tag.sample{background:#fff3c4;color:#6b5200}.tag.my{background:var(--badbg);color:var(--bad)}
+select,textarea,input{font:inherit;width:100%;padding:9px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:240px}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:12px}
+label{font-size:14px;font-weight:600;color:var(--mut)}
+.fb{border-left:4px solid var(--acc);padding:12px 14px;margin:12px 0;background:var(--bg);border-radius:0 10px 10px 0;border:1px solid var(--line);border-left:4px solid var(--acc)}
+.fb .bad{color:var(--bad)}.fb .good{color:var(--ok);font-weight:600}
+.opt{display:block;width:100%;text-align:left;margin:6px 0;padding:10px 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.opt.ok{background:var(--okbg);border-color:var(--ok)}.opt.no{background:var(--badbg);border-color:var(--bad)}
+.chip{display:inline-block;margin:3px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);font-size:14px}
+.scroll{overflow-x:auto}.mut{color:var(--mut)}.hide{display:none}
+</style></head><body>
+<header><b>English Writing Master</b>
+<nav id="nav"></nav><small>Think in English. Write in English. Master English Writing.</small></header>
+<main id="app"></main>
+<script>
+/* Standalone runtime: replaces Claude's built-in user/db/AI services so the site works on any host.
+   AI checker: set ESSAY_API_URL to your own endpoint that accepts POST {prompt} and returns the JSON result.
+   Teacher view: open the site once with ?teacher=1 on the teacher's browser. Data is stored in each browser (localStorage). */
+window.ESSAY_API_URL='';
+window.claude={use:async k=>{
+ const S={get:k=>{try{return JSON.parse(localStorage.getItem('ewm:'+k))}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem('ewm:'+k,JSON.stringify(v))}catch(e){}}};
+ if(k==='user'){
+  if(location.search.includes('teacher=1'))S.set('teacher',true);
+  let id=S.get('uid');if(!id){id='u'+Math.random().toString(36).slice(2,10);S.set('uid',id)}
+  return{id:async()=>id,isOwner:async()=>!!S.get('teacher'),profiles:async()=>({[id]:{name:S.get('name')||'Student'}})}}
+ if(k==='db')return{collection:p=>({
+  get:async()=>({docs:Object.entries(S.get('db:'+p)||{}).map(([,v])=>({data:()=>v}))}),
+  doc:i=>({set:async v=>{const c=S.get('db:'+p)||{};c[i]=v;S.set('db:'+p,c)}})})};
+ if(k==='sample')return{json:async prompt=>{
+  if(!window.ESSAY_API_URL)throw{message:'The AI checker needs a server. Set ESSAY_API_URL in index.html.'};
+  const r=await fetch(window.ESSAY_API_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({prompt})});
+  if(!r.ok)throw{message:'The AI server returned an error.'};return r.json()}};
+}};
+</script>
+<script>
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db=null,user=null,uid='local',isTeacher=false,view='dash';
+let mine=[],all=[],assigns=[],drills={done:0,right:0},prefill=null;
+const SAMPLE=[{t:'Sample: My Best Friend',score:68,g:15,s:15,v:12,o:10,c:11,my:6,d:'Sample'},{t:'Sample: A Day at the Beach',score:74,g:18,s:17,v:13,o:12,c:11,my:4,d:'Sample'},{t:'Sample: Why I Love Reading',score:79,g:19,s:19,v:14,o:12,c:12,my:2,d:'Sample'}];
+const TOPICS=[
+['Primary','Narrative','Beginner','A Day at the Zoo'],['Primary','Descriptive','Beginner','My Favourite Teacher'],['Primary','Informal letter','Beginner','A Letter to My Grandmother'],
+['Lower secondary','Recount','Intermediate','The Most Memorable School Trip'],['Lower secondary','Narrative','Intermediate','The Day I Got Lost'],['Lower secondary','Guided writing','Intermediate','A Healthy Lifestyle'],
+['Lower secondary','Informal email','Intermediate','An Email to a Pen Pal About Your Hobby'],['Upper secondary','Opinion','Advanced','Should Social Media Be Banned for Teenagers?'],
+['Upper secondary','Article','Advanced','How Students Can Reduce Plastic Waste'],['Upper secondary','Formal writing','Advanced','A Formal Letter to the Principal About School Facilities'],['Upper secondary','Descriptive','Advanced','A Place That Changed My Life']];
+const DRILLS=[
+{lv:1,q:'Which sentence is correct?',o:['I very like my school.','I really like my school.'],a:1,w:'In Malay we say "sangat suka". In English, "very" does not normally go before a verb. Use "really like" or "like ... very much".'},
+{lv:1,q:'Which sentence is correct?',o:['I have 15 years old.','I am 15 years old.'],a:1,w:'English uses "be" for age: "I am 15". "Have" is not used for age.'},
+{lv:1,q:'Which sentence is correct?',o:['She is very beautiful girl.','She is a very beautiful girl.'],a:1,w:'Singular countable nouns need an article: "a ... girl". Malay has no articles, so this is easy to miss.'},
+{lv:2,q:'Choose the correct sentence.',o:['Although I was tired, but I continued studying.','Although I was tired, I continued studying.'],a:1,w:'Use "although" OR "but", not both. In Malay "walaupun ... tetapi" can appear together, but English cannot.'},
+{lv:2,q:'Yesterday I go to the mall. What is the problem?',o:['Wrong tense: the verb must be "went"','Wrong noun','Nothing is wrong'],a:0,w:'Malay verbs do not change for time. English verbs do: "Yesterday, I went to the mall."'},
+{lv:2,q:'Which sentence sounds natural?',o:['My father always help my mother.','My father always helps my mother.'],a:1,w:'Subject-verb agreement: he/she/it takes "-s" in the present simple.'},
+{lv:3,type:'order',q:'Arrange the words into a correct sentence.',words:['to','went','my','family','Yesterday,','the','I','with','market'],a:'Yesterday, I went to the market with my family.',w:'Time phrase first, then subject + verb + place + who with. Compare with the English S-V-O pattern.'},
+{lv:3,type:'order',q:'Arrange the words into a correct sentence.',words:['really','my','enjoys','sister','reading','books'],a:'My sister really enjoys reading books.',w:'Subject + adverb + verb + object. The adverb sits before the main verb.'},
+{lv:3,q:'Which is the most natural way to say a classmate is helpful?',o:['My classmate is helpful person.','My classmate is a helpful person.','My classmate helpful.'],a:1,w:'English needs a verb ("is") and an article before a singular noun.'}];
+let di=0,dlock=false,dorder=[];
+
+async function init(){
+ try{const u=await claude.use('user');user=u;if(u){uid=await u.id();isTeacher=await u.isOwner()}}catch(e){}
+ try{db=await claude.use('db')}catch(e){}
+ if(db){try{
+  const m=await db.collection('data/users/'+uid+'/essays').get();mine=m.docs.map(d=>d.data()).sort((a,b)=>a.ts-b.ts);
+  const a=await db.collection('assignments').get();assigns=a.docs.map(d=>d.data());
+  if(isTeacher){const e=await db.collection('essays').get();all=e.docs.flatMap(d=>{const x=d.data();return (x.list||[]).map(r=>({...r,name:x.name}))})}
+ }catch(e){}}
+ render();
+}
+function nav(){const t=[['dash','Dashboard'],['check','Essay checker'],['think','Think in English'],['para','Paragraphs'],['topics','Topics']];
+ if(isTeacher)t.push(['teach','Teacher']);
+ $('#nav').innerHTML=t.map(([k,l])=>`<button class="${view===k?'on':''}" data-v="${k}">${l}</button>`).join('')}
+$('#nav').onclick=e=>{const v=e.target.dataset.v;if(v){view=v;render()}};
+function render(){nav();({dash,check,think,para,topics,teach})[view]()}
+const avg=(a,k)=>a.length?Math.round(a.reduce((s,x)=>s+x[k],0)/a.length):0;
+function bar(l,v,m){return `<div>${l} <b>${v}/${m}</b></div><div class="bar"><i style="width:${v/m*100}%"></i></div>`}
+
+function dash(){
+ const real=mine.length>0,d=real?mine:SAMPLE;
+ const rec=[];const last=d[d.length-1];
+ if(last.my>=3)rec.push('Practise "Think in English": you still have several Malay-influenced sentences.');
+ if(last.g<18)rec.push('Review subject-verb agreement and tenses.');
+ if(last.o<12)rec.push('Try the Paragraphs section to build topic sentences and examples.');
+ if(!rec.length)rec.push('Try an advanced opinion essay from the Topics library.');
+ const asg=assigns.length?`<div class="card" style="margin-top:14px"><h3>Assigned by your teacher</h3>${assigns.map(a=>`<p><b>${esc(a.topic)}</b> <span class="mut">(${esc(a.type)})</span> <button class="btn alt" data-w="${esc(a.topic)}">Write</button></p>`).join('')}</div>`:'';
+ $('#app').innerHTML=`<h1>Welcome back${isTeacher?', teacher':''}!</h1>
+ <p class="mut">${real?'Showing your real essays.':'<span class="tag sample">Sample data</span> You have not submitted an essay yet. These figures are demonstrations only.'}</p>
+ <div class="grid"><div class="card"><div class="mut">Essays written</div><div class="big">${mine.length}</div></div>
+ <div class="card"><div class="mut">Average score</div><div class="big">${avg(d,'score')}/100</div></div>
+ <div class="card"><div class="mut">Drill accuracy</div><div class="big">${drills.done?Math.round(drills.right/drills.done*100)+'%':'–'}</div></div></div>
+ <div class="grid" style="margin-top:14px"><div class="card"><h3>Performance</h3>${bar('Grammar',avg(d,'g'),25)}${bar('Sentence construction',avg(d,'s'),25)}${bar('Vocabulary',avg(d,'v'),20)}</div>
+ <div class="card"><h3>Progress over time</h3><svg viewBox="0 0 300 110" width="100%" role="img" aria-label="Essay scores over time"><polyline fill="none" stroke="var(--acc)" stroke-width="3" points="${d.map((x,i)=>`${15+i*(270/Math.max(d.length-1,1))},${100-x.score*.9}`).join(' ')}"/>${d.map((x,i)=>`<circle cx="${15+i*(270/Math.max(d.length-1,1))}" cy="${100-x.score*.9}" r="4" fill="var(--navy)"/>`).join('')}</svg>
+ <div class="mut">Malay-influenced sentences in latest essay: <b>${last.my}</b></div></div>
+ <div class="card"><h3>Recommended</h3><ul>${rec.map(r=>`<li>${r}</li>`).join('')}</ul></div></div>${asg}
+ <div class="card" style="margin-top:14px"><h3>Recent essays</h3><div class="scroll"><table><tr><th>Title</th><th>Score</th><th>Date</th></tr>${d.slice(-5).reverse().map(x=>`<tr><td>${esc(x.t)}</td><td>${x.score}</td><td>${esc(x.d)}</td></tr>`).join('')}</table></div></div>`;
+ document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{prefill=b.dataset.w;view='check';render()});
+}
+
+function check(){
+ const opts=a=>a.map(x=>`<option>${esc(x)}</option>`).join('');
+ $('#app').innerHTML=`<h1>AI essay checker</h1><p class="mut">Your teacher-style feedback explains each mistake. It will not rewrite the whole essay.</p>
+ <div class="row"><div><label>School level</label><select id="lv">${opts(['Primary','Lower secondary','Upper secondary'])}</select></div>
+ <div><label>Essay type</label><select id="ty">${opts(['Narrative','Descriptive','Informal letter','Informal email','Formal writing','Recount','Opinion','Article','Guided writing'])}</select></div>
+ <div><label>Topic</label><input id="tp" list="tl" value="${esc(prefill||'')}" placeholder="Choose or type a topic"><datalist id="tl">${TOPICS.map(t=>`<option value="${esc(t[3])}">`).join('')}</datalist></div></div>
+ <textarea id="es" aria-label="Your essay" placeholder="Type or paste your English essay here..."></textarea>
+ <p><button class="btn" id="go">Check my essay</button> <span id="st" class="mut"></span></p><div id="out"></div>`;
+ prefill=null;$('#go').onclick=submit;
+}
+async function submit(){
+ const text=$('#es').value.trim(),topic=$('#tp').value.trim()||'Free topic';
+ if(text.split(/\s+/).length<25){$('#st').textContent='Please write at least 25 words.';return}
+ $('#go').disabled=true;$('#st').textContent='Your teacher is reading your essay...';
+ const lv=$('#lv').value,ty=$('#ty').value;
+ const prompt=`You are a kind, patient English writing teacher for Malaysian students (${lv}). Evaluate this ${ty} essay on "${topic}". Use simple English suited to the level.
+Rules: Only flag a sentence as malay_influenced if the error truly follows a Bahasa Melayu pattern (e.g. "very like", "have 15 years old", "although...but", missing articles or tense markers). Do not assume every odd sentence is Malay-influenced. Separate real grammar errors from style preferences (mark style as "style"). Do not rewrite the whole essay; correct only the faulty sentences. Pick the 3 to 8 most important mistakes.
+Score out of: grammar 25, construction 25, vocabulary 20, organisation 15, content 15 (adjust to level). Return ONLY JSON:
+{"scores":{"g":n,"s":n,"v":n,"o":n,"c":n},"malay_count":n,"strengths":[str],"weaknesses":[str],"recommendations":[str],"mistakes":[{"original":str,"corrected":str,"type":str,"malay_influenced":bool,"why_wrong":str,"correct_structure":str,"example":str,"practice":str}]}
+Essay:
+"""${text.slice(0,6000)}"""`;
+ try{
+  const sample=await claude.use('sample');if(!sample)throw {message:'AI is not available in this view.'};
+  const r=await sample.json(prompt,{modelTier:'default',cache:false});
+  const sc=r.scores,tot=Math.min(100,sc.g+sc.s+sc.v+sc.o+sc.c);
+  show(r,tot);
+  const rec={t:topic,score:tot,g:sc.g,s:sc.s,v:sc.v,o:sc.o,c:sc.c,my:r.malay_count||0,d:new Date().toISOString().slice(0,10),ts:Date.now(),uid,level:lv,type:ty,text,fb:JSON.stringify(r.mistakes||[]).slice(0,12000)};
+  mine.push(rec);
+  if(db){try{await db.collection('data/users/'+uid+'/essays').doc('e'+rec.ts).set(rec);
+   let nm='Student';try{const p=await user.profiles([uid]);nm=p[uid]?.name||nm}catch(e){}
+   await db.collection('essays').doc(uid).set({name:nm,list:mine.slice(-20).map(({text,fb,...r})=>r)})}catch(e){$('#st').textContent='Saved on screen only (could not reach the database).'}}
+ }catch(e){$('#st').textContent='Could not check the essay: '+(e.message||'try again');}
+ $('#go').disabled=false;
+}
+function show(r,tot){
+ const l=a=>`<ul>${(a||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`;
+ $('#st').textContent='';
+ $('#out').innerHTML=`<div class="card"><div class="big">${tot}/100</div>${bar('Grammar and accuracy',r.scores.g,25)}${bar('Sentence construction',r.scores.s,25)}${bar('Vocabulary',r.scores.v,20)}${bar('Organisation',r.scores.o,15)}${bar('Content',r.scores.c,15)}</div>
+ <div class="grid" style="margin-top:14px"><div class="card"><h3>Strengths</h3>${l(r.strengths)}</div><div class="card"><h3>To improve</h3>${l(r.weaknesses)}</div><div class="card"><h3>Next steps</h3>${l(r.recommendations)}</div></div>
+ <h2 style="margin-top:20px">Mistake by mistake</h2>`+(r.mistakes||[]).map(m=>`<div class="fb"><span class="tag ${m.malay_influenced?'my':''}">${m.malay_influenced?'Malay-influenced structure':esc(m.type)}</span><span class="tag">${esc(m.type)}</span>
+ <p class="bad">Your sentence: ${esc(m.original)}</p><p class="good">Better: ${esc(m.corrected)}</p><p><b>Why it is wrong:</b> ${esc(m.why_wrong)}</p><p><b>English structure:</b> ${esc(m.correct_structure)}</p><p><b>Another example:</b> ${esc(m.example)}</p><p><b>Try it:</b> ${esc(m.practice)}</p></div>`).join('');
+}
+
+function think(){
+ if(!dorder.length)dorder=DRILLS.map((_,i)=>i);
+ const d=DRILLS[dorder[di%dorder.length]];dlock=false;
+ let body='';
+ if(d.type==='order'){body=`<div id="pool">${[...d.words].sort(()=>Math.random()-.5).map(w=>`<button class="chip" data-p="${esc(w)}">${esc(w)}</button>`).join('')}</div><p class="card" id="ans" style="min-height:48px"></p><button class="btn" id="chk">Check</button> <button class="btn alt" id="clr">Clear</button>`}
+ else body=d.o.map((x,i)=>`<button class="opt" data-i="${i}">${esc(x)}</button>`).join('');
+ $('#app').innerHTML=`<h1>Think in English</h1><p class="mut">Level ${d.lv} of 3 · Question ${di%dorder.length+1} of ${DRILLS.length} · Done: ${drills.done}, correct: ${drills.right}</p><div class="card"><h3>${esc(d.q)}</h3>${body}<div id="fbk"></div></div>`;
+ const fin=ok=>{if(dlock)return;dlock=true;drills.done++;if(ok)drills.right++;
+  $('#fbk').innerHTML=`<div class="fb"><p class="${ok?'good':'bad'}">${ok?'Correct!':'Not quite.'}</p><p>${esc(d.w)}</p>${d.type==='order'?`<p>Model answer: <b>${esc(d.a)}</b></p>`:''}<button class="btn" id="nx">Next question</button></div>`;
+  $('#nx').onclick=()=>{di++;think()}};
+ if(d.type==='order'){let pick=[];
+  $('#pool').onclick=e=>{const w=e.target.dataset.p;if(!w||dlock)return;pick.push(w);e.target.hidden=true;$('#ans').textContent=pick.join(' ')};
+  $('#clr').onclick=()=>{pick=[];$('#ans').textContent='';document.querySelectorAll('#pool .chip').forEach(c=>c.hidden=false)};
+  $('#chk').onclick=()=>pick.length&&fin(pick.join(' ')===d.a);
+ }else document.querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(dlock)return;const i=+b.dataset.i;b.classList.add(i===d.a?'ok':'no');if(i!==d.a)document.querySelectorAll('.opt')[d.a].classList.add('ok');fin(i===d.a)});
+}
+
+function para(){
+ $('#app').innerHTML=`<h1>Paragraph writing</h1><div class="card"><h3>The five parts</h3><ol><li><b>Topic sentence:</b> the main idea.</li><li><b>Explanation:</b> what you mean.</li><li><b>Supporting details:</b> facts or reasons.</li><li><b>Example:</b> a real case.</li><li><b>Concluding sentence:</b> link back to the idea.</li></ol></div>
+ <div class="grid" style="margin-top:14px"><div class="card"><span class="tag my">Weak</span><p>I like my school. It is big. I have many friends. The teachers are good. I go every day.</p><p class="mut">Short, disconnected sentences. No explanation or example.</p></div>
+ <div class="card"><span class="tag" style="background:var(--okbg);color:var(--ok)">Strong</span><p>I like my school because it helps me grow in many ways. The teachers explain difficult lessons patiently, so I understand more. For example, last month my Science teacher stayed after class to help me with an experiment. Because of this support, I feel more confident. Overall, my school is a place where I learn and enjoy learning.</p></div></div>
+ <div class="card" style="margin-top:14px"><h3>Try it</h3><p>Write one paragraph about "Why exercise is important". Then check it in the essay checker.</p><button class="btn" id="to">Open the checker</button></div>`;
+ $('#to').onclick=()=>{prefill='Why exercise is important';view='check';render()};
+}
+
+function topics(){
+ const lv=['All','Primary','Lower secondary','Upper secondary'];
+ $('#app').innerHTML=`<h1>Topic library</h1><p><select id="f" style="max-width:260px">${lv.map(x=>`<option>${x}</option>`).join('')}</select></p><div class="grid" id="tg"></div>`;
+ const draw=()=>{const f=$('#f').value;$('#tg').innerHTML=TOPICS.filter(t=>f==='All'||t[0]===f).map((t,i)=>`<div class="card"><span class="tag">${t[0]}</span><span class="tag">${t[1]}</span><span class="tag">${t[2]}</span><h3 style="margin-top:8px">${esc(t[3])}</h3><button class="btn alt" data-w="${esc(t[3])}">Practise</button></div>`).join('')};
+ draw();$('#f').onchange=draw;$('#tg').onclick=e=>{const w=e.target.dataset.w;if(w){prefill=w;view='check';render()}};
+}
+
+function teach(){
+ const real=all.length>0,rows=real?all:[{name:'Sample Student A',t:'Sample essay',score:62,my:7,g:14,d:'Sample'},{name:'Sample Student B',t:'Sample essay',score:81,my:1,g:21,d:'Sample'}];
+ const by={};rows.forEach(r=>{(by[r.name]=by[r.name]||[]).push(r)});
+ $('#app').innerHTML=`<h1>Teacher dashboard</h1><p>${real?'<span class="tag">Real student submissions</span>':'<span class="tag sample">Sample data</span> No students have submitted essays yet.'} Essay text and AI feedback stay private in each student's own storage. This table holds scores only.</p>
+ <div class="grid"><div class="card"><div class="mut">Essays</div><div class="big">${rows.length}</div></div><div class="card"><div class="mut">Class average</div><div class="big">${avg(rows,'score')}</div></div><div class="card"><div class="mut">Avg grammar (25)</div><div class="big">${avg(rows,'g')}</div></div></div>
+ <div class="card" style="margin-top:14px"><h3>Students</h3><div class="scroll"><table><tr><th>Student</th><th>Essays</th><th>Avg score</th><th>Malay-influenced (avg)</th><th>Flag</th></tr>${Object.entries(by).map(([n,a])=>`<tr><td>${esc(n)}</td><td>${a.length}</td><td>${avg(a,'score')}</td><td>${avg(a,'my')}</td><td>${avg(a,'my')>=4?'<span class="tag my">Repeated patterns</span>':''}</td></tr>`).join('')}</table></div></div>
+ <div class="card" style="margin-top:14px"><h3>Submitted essays</h3><div class="scroll"><table><tr><th>Student</th><th>Topic</th><th>Score</th><th>Date</th><th></th></tr>${rows.map((r,i)=>`<tr><td>${esc(r.name)}</td><td>${esc(r.t)}</td><td>${r.score}</td><td>${esc(r.d)}</td><td></td></tr>`).join('')}</table></div><div id="rv"></div></div>
+ <div class="card" style="margin-top:14px"><h3>Assign a topic</h3><div class="row"><input id="at" placeholder="Topic"><select id="aty"><option>Narrative</option><option>Descriptive</option><option>Opinion</option><option>Formal writing</option><option>Article</option></select><button class="btn" id="ab">Assign to class</button></div><p id="am" class="mut">${assigns.length} assigned</p></div>`;
+ $('#app').onclick=e=>{const i=e.target.dataset.r;if(i==null)return;const r=all[i];let f=[];try{f=JSON.parse(r.fb)}catch(x){}
+  $('#rv').innerHTML=`<h3>${esc(r.name)}: ${esc(r.t)}</h3><p style="white-space:pre-wrap">${esc(r.text)}</p>`+f.map(m=>`<div class="fb"><span class="bad">${esc(m.original)}</span><br><span class="good">${esc(m.corrected)}</span><br>${esc(m.why_wrong)}</div>`).join('')};
+ $('#ab').onclick=async()=>{const t=$('#at').value.trim();if(!t)return;const a={topic:t,type:$('#aty').value,ts:Date.now()};assigns.push(a);
+  try{await db.collection('assignments').doc('a'+a.ts).set(a);$('#am').textContent='Assigned. Students will see it on their dashboard.'}catch(e){$('#am').textContent='Could not save the assignment.'}};
+}
+$('#app').addEventListener('click',e=>{if(view==='dash'&&e.target.dataset.w){prefill=e.target.dataset.w;view='check';render()}});
+dash();init();
+</script></body></html>
